@@ -32,7 +32,7 @@
   <link rel="manifest" href="manifest.webmanifest?v=20260929">
   <link rel="preload" as="image" href="assets/diszkertek-logo.png">
   <link href="assets/vendor/bootstrap.min.css" rel="stylesheet">
-  <link rel="stylesheet" href="css/style.css?v=20261007a">
+  <link rel="stylesheet" href="css/style.css?v=20261209a">
 </head>
 <body>
   <a class="skip-link" href="#planner">Ugrás a napi tervhez</a>
@@ -63,6 +63,7 @@
         <button class="active" id="dayViewButton" type="button" aria-pressed="true">Napi nézet</button>
         <button id="weekViewButton" type="button" aria-pressed="false">Heti nézet</button>
         <button id="monthViewButton" type="button" aria-pressed="false">Havi nézet</button>
+        <button id="searchViewButton" type="button" aria-pressed="false" aria-controls="searchView">Keresés</button>
       </div>
       <div>
         <p class="section-kicker">Napi munkaterv</p>
@@ -139,6 +140,15 @@
       <div class="month-weekdays" aria-hidden="true"><span>H</span><span>K</span><span>Sze</span><span>Cs</span><span>P</span><span>Szo</span><span>V</span></div>
       <div class="month-grid" id="monthGrid"></div>
     </details>
+    <section id="searchView" class="plan-search" aria-labelledby="planSearchHeading" hidden>
+      <h2 id="planSearchHeading">Keresés a napi feladatokban</h2>
+      <form id="planSearchForm" class="plan-search-form" role="search">
+        <label for="planSearchQuery">Ügyfélnév vagy cím<input id="planSearchQuery" class="form-control" type="search" autocomplete="off" placeholder="Például: Kovács vagy Násfa utca"></label>
+        <button class="btn btn-outline-green" type="submit">Keresés</button>
+      </form>
+      <p id="planSearchStatus" role="status">Írj be legalább 2 karaktert az ügyfélnévből vagy a címből.</p>
+      <div id="planSearchResults"></div>
+    </section>
   </main>
 
   <div class="action-dock" aria-label="Napi terv műveletek">
@@ -410,9 +420,9 @@
   <script src="assets/vendor/bootstrap.bundle.min.js"></script>
   <script src="assets/vendor/html2pdf.bundle.min.js"></script>
   <script src="js/customer-directory.js?v=20261123b"></script>
-  <script src="js/napi-domain.js?v=20261012a"></script>
+  <script src="js/napi-domain.js?v=20261209a"></script>
   <script src="js/napi-sync.js?v=20261123b"></script>
   <script src="js/pdf-share.js?v=20261013c"></script>
-  <script src="js/app.js?v=20261123c"></script>
+  <script src="js/app.js?v=20261209a"></script>
 </body>
 </html>

@@ -1894,14 +1894,42 @@
   function switchView(view) {
     const weekly = view === "week"; const monthly = view === "month"; const daily = view === "day";
     setDockOpen(false);
+    const searching = view === "search";
+    document.body.classList.toggle("search-view", searching);
+    $("#searchView").hidden = !searching;
+    $("#searchViewButton").classList.toggle("active", searching);
+    $("#searchViewButton").setAttribute("aria-pressed", String(searching));
     $("#dayViewButton").classList.toggle("active", daily); $("#dayViewButton").setAttribute("aria-pressed", String(daily));
     $("#weekViewButton").classList.toggle("active", weekly); $("#weekViewButton").setAttribute("aria-pressed", String(weekly));
     $("#monthViewButton").classList.toggle("active", monthly); $("#monthViewButton").setAttribute("aria-pressed", String(monthly));
-    if (weekly) { if (dirty) upsertWorkingPlan(); $("#weekView").open = true; renderWeek(); $("#weekView").scrollIntoView({ behavior: "smooth", block: "start" }); }
+    if (searching) { renderPlanSearch(); $("#planSearchQuery").focus(); }
+    else if (weekly) { if (dirty) upsertWorkingPlan(); $("#weekView").open = true; renderWeek(); $("#weekView").scrollIntoView({ behavior: "smooth", block: "start" }); }
     else if (monthly) { if (dirty) upsertWorkingPlan(); $("#monthView").open = true; renderMonth(); $("#monthView").scrollIntoView({ behavior: "smooth", block: "start" }); }
     else { $("#dayView").open = true; $("#dayView").scrollIntoView({ behavior: "smooth", block: "start" }); }
   }
   $("#dayViewButton").addEventListener("click", () => switchView("day")); $("#weekViewButton").addEventListener("click", () => switchView("week")); $("#monthViewButton").addEventListener("click", () => switchView("month"));
+  $("#searchViewButton").addEventListener("click", () => switchView("search"));
+  function renderPlanSearch() {
+    const query = $("#planSearchQuery").value;
+    const groups = window.NapiDomain.searchDailyPlans(data.plans, query);
+    const count = groups.reduce((sum,group) => sum + group.tasks.length, 0);
+    $("#planSearchStatus").textContent = searchKey(query).length < 2
+      ? "Írj be legalább 2 karaktert az ügyfélnévből vagy a címből."
+      : count ? `${count} napi tétel, ${groups.length} nap.` : "Nincs találat erre az ügyfélnévre vagy címre a betöltött napi tervekben.";
+    $("#planSearchResults").innerHTML = groups.map(group => `<section class="plan-search-day"><h3>${escapeHTML(formatDate(group.date))}</h3>${group.tasks.map(task => {
+      const {workers,vehicles} = taskPeopleAndVehicle(task);
+      const jobs = taskJobs(task).map(job => `<li>${job.name ? `<strong>${escapeHTML(job.name)}</strong>` : ""}${job.note ? `<p>${escapeHTML(job.note)}</p>` : ""}${job.steps?.length ? `<ul>${job.steps.map(step => `<li>${escapeHTML(step)}</li>`).join("")}</ul>` : ""}</li>`).join("");
+      return `<article class="plan-search-item"><h4>${escapeHTML(task.customerName || "Nincs megadott ügyfélnév")}</h4>${task.address ? `<p>${escapeHTML(task.address)}</p>` : ""}${task.startTime ? `<p>Kezdés: ${escapeHTML(task.startTime)}</p>` : ""}${vehicles.length || workers.length ? `<p>${escapeHTML([vehicles.join(" + "), workers.join(", ")].filter(Boolean).join(" · "))}</p>` : ""}${jobs ? `<ul>${jobs}</ul>` : ""}${task.notes ? `<p>${escapeHTML(task.notes)}</p>` : ""}</article>`;
+    }).join("")}<button class="btn btn-outline-green" type="button" data-search-open-date="${escapeHTML(group.date)}">Napi terv megnyitása</button></section>`).join("");
+  }
+  $("#planSearchQuery").addEventListener("input", renderPlanSearch);
+  $("#planSearchForm").addEventListener("submit", event => { event.preventDefault(); renderPlanSearch(); });
+  $("#planSearchResults").addEventListener("click", event => {
+    const button = event.target.closest("[data-search-open-date]"); if (!button) return;
+    loadPlan(button.dataset.searchOpenDate);
+    refreshActionPlanOptions(button.dataset.searchOpenDate);
+    switchView("day");
+  });
   $("#weekGrid").addEventListener("click", async event => {
     const deleteWork = event.target.closest("[data-delete-work-id]");
     if (deleteWork) {
@@ -1954,6 +1982,7 @@
   }
 
   function refreshActionPlanOptions(preferredDate = $("#actionPlanDate")?.value) {
+    if ($("#searchView")?.hidden === false) renderPlanSearch();
     const input = $("#actionPlanDate"); if (!input) return;
     input.value = preferredDate || isoToday();
   }

@@ -1,0 +1,41 @@
+<!doctype html><html lang="hu"><meta charset="utf-8"><title>Napi keresés böngészőteszt</title><output id="result">Teszt folyamatban…</output><iframe id="app" style="width:100%;height:850px;border:0"></iframe>
+<script>
+(async()=>{try{
+ if(location.hostname!=='127.0.0.1'||location.port!=='4175')throw new Error('Csak elkülönített tesztport.');
+ const assert=(value,message)=>{if(!value)throw new Error(message);};
+ const key='diszkertek-napi-adatok-v1';
+ for(const name of Object.keys(localStorage))if(name.startsWith('diszkertek-napi-'))localStorage.removeItem(name);
+ sessionStorage.clear();
+ const make=(id,name,address)=>({id,teamId:id,customerName:name,address,jobs:[{id:'job-'+id,name:'Kertkarbantartás',note:'Megőrzendő részletes leírás',steps:['Első lépés']}],materials:[]});
+ localStorage.setItem(key,JSON.stringify({plans:[{id:'old',date:'2026-11-05',tasks:[make('old-task','Végh Zoltán','Budapest, Násfa utca 3'),make('other','Más ügyfél','Más hely')]},{id:'recent',date:'2026-12-08',tasks:[make('new-task','Végh Zoltán <img src=x onerror=alert(1)>','Budapest, Násfa utca 3')]}]}));
+ const frame=document.querySelector('#app');await new Promise(resolve=>{frame.onload=resolve;frame.src='../index.html';});
+ const win=frame.contentWindow,doc=win.document;
+ win.NapiCustomerDirectory.hasSession=()=>false;
+ win.NapiCloudSync.pushPlan=async()=>{throw new Error('Élő adat nem írható.');};
+ const snapshot=localStorage.getItem(key);
+ doc.querySelector('#searchViewButton').click();
+ assert(!doc.querySelector('#searchView').hidden,'Nem nyílt meg a Keresés lap.');
+ assert(win.getComputedStyle(doc.querySelector('#dayView')).display==='none','Nem külön keresőlap látszik.');
+ const input=doc.querySelector('#planSearchQuery');
+ const query=value=>{input.value=value;input.dispatchEvent(new win.Event('input',{bubbles:true}));};
+ query('vegh');assert(doc.querySelectorAll('.plan-search-day').length===2,'Nem napokra bontottak a találatok.');
+ assert(doc.querySelector('[data-search-open-date]').dataset.searchOpenDate==='2026-12-08','Hibás dátumrendezés.');
+ assert(doc.querySelector('#planSearchResults').textContent.includes('Megőrzendő részletes leírás'),'Hiányzó feladatleírás.');
+ assert(!doc.querySelector('#planSearchResults').textContent.includes('Más ügyfél'),'Idegen ügyfél tétele is megjelent.');
+ query('nasfa utca');assert(doc.querySelectorAll('.plan-search-item').length===2,'Címre keresés hibás.');
+ query('nincsilyen');assert(doc.querySelector('#planSearchStatus').textContent.includes('Nincs találat'),'Hiányzó üres állapot.');
+ query('<img src=x onerror=alert(1)>');assert(doc.querySelectorAll('.plan-search-item').length===1&&!doc.querySelector('#planSearchResults img'),'Nem biztonságos keresési találatmegjelenítés.');
+ query('vegh');assert(localStorage.getItem(key)===snapshot,'A keresés adatot módosított.');
+ doc.querySelector('[data-search-open-date="2026-11-05"]').click();
+ assert(doc.querySelector('#planDate').value==='2026-11-05','Nem az eredeti napi terv nyílt meg.');
+ assert(doc.querySelector('#actionPlanDate').value==='2026-11-05','A műveletek napja hibás.');
+ assert(!doc.body.classList.contains('search-view'),'A napi nézet nem tért vissza.');
+ doc.querySelector('[data-task-id="old-task"] .edit-task').click();
+ const name=doc.querySelector('[data-task-id="old-task"] .job-name-input');name.value='Megőrzött új szöveg';
+ doc.querySelector('#searchViewButton').click();
+ assert(JSON.parse(localStorage.getItem(key)).plans.find(plan=>plan.date==='2026-11-05').tasks[0].jobs[0].name==='Megőrzött új szöveg','A keresés megnyitása elvesztette a piszkozatot.');
+ query('vegh');assert(doc.querySelector('#planSearchResults').textContent.includes('Megőrzött új szöveg'),'A találat nem frissült.');
+ assert(doc.documentElement.scrollWidth<=win.innerWidth,'A kereső kilóg mobilméretben.');
+ document.querySelector('#result').textContent='SEARCH_OK: ügyfélnév, cím, napi csoportok, megnyitás, változatlan adatok és megőrzött piszkozat.';
+}catch(error){document.querySelector('#result').textContent='SEARCH_ERROR: '+error.message;}})();
+</script></html>

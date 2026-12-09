@@ -51,6 +51,19 @@
     if (workingPlan?.date) byDate.set(workingPlan.date, workingPlan);
     return [...byDate.values()].sort((a, b) => b.date.localeCompare(a.date));
   }
+  function searchDailyPlans(plans, query) {
+    const normalize = value => String(value || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLocaleLowerCase('hu-HU').trim();
+    const needle = normalize(query);
+    if (needle.length < 2) return [];
+    const words = needle.split(/\s+/);
+    return (plans || []).filter(plan => plan?.date && !plan.deleted).map(plan => ({
+      date: plan.date,
+      tasks: (Array.isArray(plan.tasks) ? plan.tasks : []).filter(task => {
+        const text = normalize(`${task?.customerName || ''} ${task?.address || ''}`);
+        return words.every(word => text.includes(word));
+      })
+    })).filter(group => group.tasks.length).sort((a,b) => b.date.localeCompare(a.date));
+  }
 
   function actionPlanForDate(plans, workingPlan, date) {
     if (workingPlan?.date === date) return workingPlan;
@@ -189,5 +202,5 @@
     return result;
   }
 
-  return { appointmentLabel, actionPlanForDate, applyConfigChanges, applyImportedData, availableActionPlans, clearDailyTasks, configChangeEffects, configChangesBetween, mergeConfigChangeQueue, mergePendingWorkItems, mergeWorkItems, persistImportedData, planHasPrintableContent, printWorkItemsHTML, reconcileConfigChangeQueue, removeAcknowledgedConfigChanges, renderWorkItemsHTML, resolvePlanConflict, samePlanContent };
+  return { appointmentLabel, actionPlanForDate, applyConfigChanges, applyImportedData, availableActionPlans, clearDailyTasks, configChangeEffects, configChangesBetween, mergeConfigChangeQueue, mergePendingWorkItems, mergeWorkItems, persistImportedData, planHasPrintableContent, printWorkItemsHTML, reconcileConfigChangeQueue, removeAcknowledgedConfigChanges, renderWorkItemsHTML, resolvePlanConflict, samePlanContent, searchDailyPlans };
 });
