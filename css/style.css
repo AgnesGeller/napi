@@ -41,6 +41,9 @@ button, summary { touch-action: manipulation; }
 .view-switch { display: inline-flex; gap: .2rem; margin: -.2rem 0 .85rem; padding: .2rem; border: 1px solid #b8c6b9; border-radius: 8px; background: #eef3ed; }
 .view-switch button { min-height: 40px; padding: .4rem .8rem; color: #405045; border: 0; border-radius: 5px; background: transparent; font-weight: 800; }
 .view-switch button.active { color: #fff; background: var(--forest); }
+.view-switch #searchViewButton { margin-left: .35rem; border: 1px solid #c9a34b; color: #fff; background: #165ba0; }
+.view-switch #searchViewButton:hover, .view-switch #searchViewButton:focus-visible { background: #10467e; }
+.view-switch #searchViewButton.active { background: #103f70; box-shadow: inset 0 0 0 2px #c9a34b; }
 .view-switch { flex-wrap: wrap; max-width: 100%; }
 .plan-search { margin-top: 1.1rem; padding: 1rem; border-top: 4px solid var(--forest); background: var(--paper); }
 .plan-search[hidden] { display: none; }
