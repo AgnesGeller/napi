@@ -32,7 +32,7 @@
   <link rel="manifest" href="manifest.webmanifest?v=20260929">
   <link rel="preload" as="image" href="assets/diszkertek-logo.png">
   <link href="assets/vendor/bootstrap.min.css" rel="stylesheet">
-  <link rel="stylesheet" href="css/style.css?v=20261209a">
+  <link rel="stylesheet" href="css/style.css?v=20261209b">
 </head>
 <body>
   <a class="skip-link" href="#planner">Ugrás a napi tervhez</a>
@@ -146,6 +146,7 @@
         <label for="planSearchQuery">Ügyfélnév vagy cím<input id="planSearchQuery" class="form-control" type="search" autocomplete="off" placeholder="Például: Kovács vagy Násfa utca"></label>
         <button class="btn btn-outline-green" type="submit">Keresés</button>
       </form>
+      <div id="planSearchSuggestions" class="plan-search-suggestions" role="group" aria-label="Ügyfél- és címjavaslatok" hidden></div>
       <p id="planSearchStatus" role="status">Írj be legalább 2 karaktert az ügyfélnévből vagy a címből.</p>
       <div id="planSearchResults"></div>
     </section>
@@ -423,6 +424,6 @@
   <script src="js/napi-domain.js?v=20261209a"></script>
   <script src="js/napi-sync.js?v=20261123b"></script>
   <script src="js/pdf-share.js?v=20261013c"></script>
-  <script src="js/app.js?v=20261209a"></script>
+  <script src="js/app.js?v=20261209b"></script>
 </body>
 </html>

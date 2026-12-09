@@ -48,7 +48,12 @@ button, summary { touch-action: manipulation; }
 .plan-search-form { display: flex; flex-wrap: wrap; gap: .7rem; align-items: end; margin: 1rem 0; }
 .plan-search-form label { flex: 1 1 260px; min-width: 0; font-weight: 750; }
 .plan-search-form input { width: 100%; margin-top: .35rem; }
+.plan-search-suggestions { max-height: 320px; overflow-y: auto; margin: -.3rem 0 1rem; border: 1px solid #aebdaf; background: #fff; }
+.plan-search-suggestions button { display: block; width: 100%; min-height: 48px; padding: .65rem .8rem; border: 0; border-bottom: 1px solid #d9e0d8; background: transparent; color: var(--forest); text-align: left; overflow-wrap: anywhere; }
+.plan-search-suggestions button:hover, .plan-search-suggestions button:focus-visible { background: #eef3ed; }
+.plan-search-suggestions small { display: block; }
 .plan-search-day { padding: 1rem 0; border-top: 2px solid #b8c6b9; }
+.plan-search-day h3 { padding: .7rem .85rem; border: 2px solid #c9a34b; background: #111; color: #fff; font-size: 1.2rem; }
 .plan-search-item { padding: .8rem 0; border-bottom: 1px solid #d9e0d8; overflow-wrap: anywhere; }
 .plan-search-item h4 { font-size: 1.05rem; color: var(--forest); }
 .plan-search-item p { margin: .35rem 0; white-space: pre-wrap; }

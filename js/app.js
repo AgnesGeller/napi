@@ -1922,8 +1922,31 @@
       return `<article class="plan-search-item"><h4>${escapeHTML(task.customerName || "Nincs megadott ügyfélnév")}</h4>${task.address ? `<p>${escapeHTML(task.address)}</p>` : ""}${task.startTime ? `<p>Kezdés: ${escapeHTML(task.startTime)}</p>` : ""}${vehicles.length || workers.length ? `<p>${escapeHTML([vehicles.join(" + "), workers.join(", ")].filter(Boolean).join(" · "))}</p>` : ""}${jobs ? `<ul>${jobs}</ul>` : ""}${task.notes ? `<p>${escapeHTML(task.notes)}</p>` : ""}</article>`;
     }).join("")}<button class="btn btn-outline-green" type="button" data-search-open-date="${escapeHTML(group.date)}">Napi terv megnyitása</button></section>`).join("");
   }
-  $("#planSearchQuery").addEventListener("input", renderPlanSearch);
-  $("#planSearchForm").addEventListener("submit", event => { event.preventDefault(); renderPlanSearch(); });
+  function showPlanSearchSuggestions() {
+    const box = $("#planSearchSuggestions"); const seen = new Set(); const suggestions = [];
+    for (const group of window.NapiDomain.searchDailyPlans(data.plans, $("#planSearchQuery").value)) {
+      for (const task of group.tasks) {
+        const query = [task.customerName, task.address].filter(Boolean).join(" "); const key = searchKey(query);
+        if (seen.has(key)) continue;
+        seen.add(key); suggestions.push({ query, name: task.customerName, address: task.address });
+      }
+    }
+    box.innerHTML = suggestions.slice(0, 12).map(item => `<button type="button" data-search-query="${escapeHTML(item.query)}"><strong>${escapeHTML(item.name || "Nincs megadott ügyfélnév")}</strong>${item.address ? `<small>${escapeHTML(item.address)}</small>` : ""}</button>`).join("");
+    box.hidden = !suggestions.length;
+  }
+  $("#planSearchQuery").addEventListener("input", () => { renderPlanSearch(); showPlanSearchSuggestions(); });
+  $("#planSearchQuery").addEventListener("focus", showPlanSearchSuggestions);
+  $("#planSearchQuery").addEventListener("keydown", event => {
+    if (event.key === "ArrowDown" && !$("#planSearchSuggestions").hidden) { event.preventDefault(); $("#planSearchSuggestions button")?.focus(); }
+  });
+  $("#planSearchSuggestions").addEventListener("click", event => {
+    const button = event.target.closest("[data-search-query]"); if (!button) return;
+    $("#planSearchQuery").value = button.dataset.searchQuery;
+    renderPlanSearch(); $("#planSearchQuery").focus(); $("#planSearchSuggestions").hidden = true;
+  });
+  $("#searchView").addEventListener("keydown", event => { if (event.key === "Escape") $("#planSearchSuggestions").hidden = true; });
+  document.addEventListener("click", event => { if (!event.target.closest("#planSearchSuggestions, #planSearchQuery")) $("#planSearchSuggestions").hidden = true; });
+  $("#planSearchForm").addEventListener("submit", event => { event.preventDefault(); renderPlanSearch(); $("#planSearchSuggestions").hidden = true; });
   $("#planSearchResults").addEventListener("click", event => {
     const button = event.target.closest("[data-search-open-date]"); if (!button) return;
     loadPlan(button.dataset.searchOpenDate);

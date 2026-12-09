@@ -18,7 +18,16 @@
  assert(win.getComputedStyle(doc.querySelector('#dayView')).display==='none','Nem külön keresőlap látszik.');
  const input=doc.querySelector('#planSearchQuery');
  const query=value=>{input.value=value;input.dispatchEvent(new win.Event('input',{bubbles:true}));};
- query('vegh');assert(doc.querySelectorAll('.plan-search-day').length===2,'Nem napokra bontottak a találatok.');
+ query('v');assert(doc.querySelector('#planSearchSuggestions').hidden,'Két betű előtt megjelentek a javaslatok.');
+ query('vé');assert(!doc.querySelector('#planSearchSuggestions').hidden,'Két betű után hiányoznak a javaslatok.');
+ assert(doc.querySelectorAll('#planSearchSuggestions button').length===2,'Hibás vagy duplikált ügyféljavaslatok.');
+ doc.querySelector('#planSearchSuggestions button').click();
+ assert(doc.querySelector('#planSearchSuggestions').hidden,'A választás nem csukta be a javaslatokat.');
+ assert(doc.querySelectorAll('.plan-search-item').length===1,'A kiválasztott ügyfél/cím nem szűrte a találatokat.');
+ query('nasfa');assert(!doc.querySelector('#planSearchSuggestions').hidden,'Címre nem jelentek meg javaslatok.');
+ input.dispatchEvent(new win.KeyboardEvent('keydown',{key:'Escape',bubbles:true}));
+ assert(doc.querySelector('#planSearchSuggestions').hidden,'Escape nem csukta be a javaslatokat.');
+ query('vegh');assert(doc.querySelectorAll('.plan-search-day').length===2,'Nem keres a korábbi hónapokban / nem napokra bontottak a találatok.');
  assert(doc.querySelector('[data-search-open-date]').dataset.searchOpenDate==='2026-12-08','Hibás dátumrendezés.');
  assert(doc.querySelector('#planSearchResults').textContent.includes('Megőrzendő részletes leírás'),'Hiányzó feladatleírás.');
  assert(!doc.querySelector('#planSearchResults').textContent.includes('Más ügyfél'),'Idegen ügyfél tétele is megjelent.');
@@ -36,6 +45,6 @@
  assert(JSON.parse(localStorage.getItem(key)).plans.find(plan=>plan.date==='2026-11-05').tasks[0].jobs[0].name==='Megőrzött új szöveg','A keresés megnyitása elvesztette a piszkozatot.');
  query('vegh');assert(doc.querySelector('#planSearchResults').textContent.includes('Megőrzött új szöveg'),'A találat nem frissült.');
  assert(doc.documentElement.scrollWidth<=win.innerWidth,'A kereső kilóg mobilméretben.');
- document.querySelector('#result').textContent='SEARCH_OK: ügyfélnév, cím, napi csoportok, megnyitás, változatlan adatok és megőrzött piszkozat.';
+ document.querySelector('#result').textContent='SEARCH_OK: korábbi hónapok, ügyfélnév/cím javaslatok két betűtől, választás, bezárás, napi csoportok, megnyitás, változatlan adatok és megőrzött piszkozat.';
 }catch(error){document.querySelector('#result').textContent='SEARCH_ERROR: '+error.message;}})();
 </script></html>
