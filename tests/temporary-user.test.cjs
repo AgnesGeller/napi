@@ -12,13 +12,14 @@ const context=vm.createContext({window:{},Date:class extends Date{static now(){r
 vm.runInContext(fs.readFileSync('js/customer-directory.js','utf8'),context);
 (async()=>{
  const directory=context.window.NapiCustomerDirectory;
- await directory.signIn('test-pin','ferenc');
- assert.equal(body.email,'ferenc@napi.diszkertek.hu');
- assert.equal((await directory.session()).user.id,'ferenc');
+ await assert.rejects(directory.signIn("test-pin","ferenc"),/Ismeretlen/);
+ assert.equal(body,undefined,"A visszavont fiók nem küld belépési kérést.");
+ storage.set("diszkertek-napi-customer-session-v1",JSON.stringify(session));
+ assert.equal((await directory.session()).user.id,"ferenc");
  clock=Date.parse('2026-12-23T23:00:00Z');
  await assert.rejects(directory.session(),/hozzáférés lejárt/);
  assert.equal(directory.hasSession(),false,'A lejárt munkamenet nem maradhat aktív.');
- await assert.rejects(directory.signIn('test-pin','ferenc'),/hozzáférés lejárt/);
+ await assert.rejects(directory.signIn("test-pin","ferenc"),/Ismeretlen/);
  await assert.rejects(directory.signIn('test-pin','unknown'),/Ismeretlen/);
  session.user={id:'tamas'};
  await directory.signIn('test-pin');
@@ -31,5 +32,5 @@ vm.runInContext(fs.readFileSync('js/customer-directory.js','utf8'),context);
  const devices=[{id:'ferenc',access_until:metadata.napi_access_until},{id:'tamas'}];
  assert.equal(pendingSubscriptions(devices,[],clock-1).length,2);
  assert.deepEqual(pendingSubscriptions(devices,[],clock).map(device=>device.id),['tamas'],'Lejáratkor értesítés sem küldhető Ferencnek.');
- console.log('Ferenc: külön belépés, közös adatkör, pontos lejárat és értesítésvédelem: OK');
+ console.log('Ferenc: megszüntetett belépés, közös adatkör, pontos lejárat és értesítésvédelem: OK');
 })().catch(error=>{console.error(error);process.exitCode=1;});

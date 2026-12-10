@@ -124,9 +124,9 @@
   }
 
   async function signIn(pin, account = "tamas") {
-    if (!["tamas", "ferenc"].includes(account)) throw new Error("Ismeretlen Napi-felhasználó.");
+    if (account !== "tamas") throw new Error("Ismeretlen Napi-felhasználó.");
     if (!pin) throw new Error("Add meg a PIN-kódodat.");
-    const session = await authRequest("token?grant_type=password", { email: account === "ferenc" ? "ferenc@napi.diszkertek.hu" : NAPI_ACCOUNT_EMAIL, password: pin });
+    const session = await authRequest("token?grant_type=password", { email: NAPI_ACCOUNT_EMAIL, password: pin });
     const accessUntil = session.user?.app_metadata?.napi_access_until;
     if (accessUntil && !(Date.parse(accessUntil) > Date.now())) throw new Error("A Napi apphoz kapott időszakos hozzáférés lejárt.");
     rememberSession(session);
